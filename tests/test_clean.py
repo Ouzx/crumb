@@ -10,6 +10,7 @@ from tests.jar import FED, after, rising, wrong
 @pytest.mark.parametrize(
     "said",
     [
+        pytest.param({"gap_mm": 15.0}, id="a hand in the jar"),
         pytest.param({"gap_mm": 8190.0}, id="the lid is off"),
         pytest.param({"gap_mm": 0.0}, id="dough on the sensor"),
         pytest.param({"celsius": 85.0}, id="the thermometer just woke up"),

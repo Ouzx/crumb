@@ -8,8 +8,9 @@ The lid sends a reading: kept as it came, judged before it counts
 ├── 2. Keep it ................................. table#readings, wrong ones too
 │   └── Sent twice → kept once
 └── 3. ① Throw out what the sensor got wrong ... before anything is worked out
-    ├── Not in the jar ..... the lid is off, or there's dough on the sensor
-    └── Not in a kitchen ... the thermometer is waking up, or came loose
+    ├── Not in the jar ...... the lid is off, or there's dough on the sensor
+    ├── Not in a kitchen .... the thermometer is waking up, or came loose
+    └── A hand in the jar ... a jump the readings around it don't share
 ```
 
 ## Take it
@@ -39,3 +40,7 @@ Only what isn't a number, or a gap below nothing. A number that can't be true is
 ## Not in a kitchen
 
 #`in_kitchen =` · below 0 °C or above 45. The thermometer says 85 before it has measured anything, and -127 with its wire off.
+
+## A hand in the jar
+
+#`around =` · more than 12 mm from the middle value of the 20 minutes on each side. Dough at its quickest needs the best part of an hour for that, so a real rise stays whole.
