@@ -1,8 +1,8 @@
-"""The jar's memory: a SQLite file with every reading."""
+"""The jar's memory: a SQLite file with every reading and every feeding."""
 
 import sqlite3
 from collections.abc import Iterable
-from datetime import datetime
+from datetime import UTC, datetime
 
 import pandas as pd
 
@@ -11,6 +11,7 @@ from crumb.readings import Reading
 # Times are whole seconds since 1970, so SQLite compares them as numbers.
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS readings (at INTEGER PRIMARY KEY, celsius REAL, gap_mm REAL);
+CREATE TABLE IF NOT EXISTS feedings (at INTEGER PRIMARY KEY);
 """
 
 
@@ -26,6 +27,17 @@ def keep(db: sqlite3.Connection, readings: Iterable[Reading]) -> None:
     rows = [(int(r.at.timestamp()), r.celsius, r.gap_mm) for r in readings]
     with db:
         db.executemany("INSERT OR REPLACE INTO readings VALUES (?, ?, ?)", rows)
+
+
+def feed(db: sqlite3.Connection, at: datetime) -> None:
+    with db:
+        db.execute("INSERT OR IGNORE INTO feedings VALUES (?)", (int(at.timestamp()),))
+
+
+def last_feeding(db: sqlite3.Connection, now: datetime) -> datetime | None:
+    query = "SELECT max(at) FROM feedings WHERE at <= ?"
+    (at,) = db.execute(query, (int(now.timestamp()),)).fetchone()
+    return None if at is None else datetime.fromtimestamp(at, UTC)
 
 
 def load(db: sqlite3.Connection, since: datetime, until: datetime) -> pd.DataFrame:
