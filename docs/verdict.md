@@ -2,13 +2,19 @@
 
 ```tree
 Somebody looks at the jar: one question, one answer
-└── 2. Decide ... the first that fits
-    ├── Never fed → state#unfed
-    ├── No good reading for half an hour → state#silent
-    ├── Peaked in the last two hours → state#bake
-    ├── Peaked before that, or fed a day ago → state#hungry
-    └── Anything else → state#rising
+├── 1. Read the jar ... http#"GET /", the rise since the last meal
+├── 2. Decide ......... the first that fits
+│   ├── Never fed → state#unfed
+│   ├── No good reading for half an hour → state#silent
+│   ├── Peaked in the last two hours → state#bake
+│   ├── Peaked before that, or fed a day ago → state#hungry
+│   └── Anything else → state#rising
+└── 3. Say it ......... in two lines of text
 ```
+
+## Read the jar
+
+`src/crumb/app.py#look`. The starter's name is env#CRUMB_NAME.
 
 ## Decide
 
@@ -33,3 +39,7 @@ Somebody looks at the jar: one question, one answer
 ## Anything else
 
 #`return wait(`
+
+## Say it
+
+`src/crumb/verdict.py#__str__`

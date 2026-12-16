@@ -2,7 +2,7 @@
 
 ```tree
 From a meal to its peak: how far the dough has come
-├── 1. Somebody feeds it .............. table#feedings
+├── 1. Somebody feeds it .............. http#"POST /feedings", table#feedings
 ├── 2. Take the readings since then ... the good ones
 │   └── From a clock that runs ahead → waits until its time
 ├── 3. Measure the rise ............... in percent of where the dough started
@@ -15,7 +15,7 @@ From a meal to its peak: how far the dough has come
 
 ## Somebody feeds it
 
-`src/crumb/store.py#feed`. Only the last meal counts (`src/crumb/store.py#last_feeding`).
+`src/crumb/app.py#post_feeding`, `src/crumb/store.py#feed`. Only the last meal counts (`src/crumb/store.py#last_feeding`).
 
 ## Take the readings since then
 
