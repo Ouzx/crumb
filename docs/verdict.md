@@ -1,0 +1,35 @@
+# The answer
+
+```tree
+Somebody looks at the jar: one question, one answer
+└── 2. Decide ... the first that fits
+    ├── Never fed → state#unfed
+    ├── No good reading for half an hour → state#silent
+    ├── Peaked in the last two hours → state#bake
+    ├── Peaked before that, or fed a day ago → state#hungry
+    └── Anything else → state#rising
+```
+
+## Decide
+
+`src/crumb/verdict.py#decide`. The order matters: a lid that stopped talking comes before anything read from its last words.
+
+## Never fed
+
+#`if fed_at is None:`
+
+## No good reading for half an hour
+
+#`if now - heard > QUIET:` · six readings missed or thrown out. An old rise would look like a calm starter.
+
+## Peaked in the last two hours
+
+#`if peak and now - peak.at <= BAKE_WINDOW:`
+
+## Peaked before that, or fed a day ago
+
+#`if peak or now - fed_at > A_DAY:` · a starter that never rose is hungry too, or worse.
+
+## Anything else
+
+#`return wait(`
