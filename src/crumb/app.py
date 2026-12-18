@@ -8,11 +8,12 @@ from datetime import UTC, datetime
 from typing import Annotated
 
 import pandas as pd
-from fastapi import Depends, FastAPI
-from fastapi.responses import PlainTextResponse, RedirectResponse
+from fastapi import Depends, FastAPI, Header
+from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse, Response
 
 from crumb import store
 from crumb.clean import clean
+from crumb.page import render
 from crumb.readings import Reading
 from crumb.rise import rise_since
 from crumb.verdict import decide
@@ -46,11 +47,14 @@ def post_feeding(db: Db, now: Now) -> RedirectResponse:
 
 
 @app.get("/")
-def look(db: Db, now: Now) -> PlainTextResponse:
+def look(db: Db, now: Now, accept: Annotated[str, Header()] = "") -> Response:
+    """A page for a browser, two lines of text for anything else."""
     name = os.environ.get("CRUMB_NAME", "Doris")
     fed_at = store.last_feeding(db, now)
     risen = pd.DataFrame()
     if fed_at:
         risen = rise_since(clean(store.load(db, fed_at, now)), fed_at)
     verdict = decide(name, fed_at, risen, now)
-    return PlainTextResponse(str(verdict))
+    if "text/html" in accept:
+        return HTMLResponse(render(name, verdict, risen, now), headers={"Vary": "Accept"})
+    return PlainTextResponse(str(verdict), headers={"Vary": "Accept"})

@@ -1,0 +1,113 @@
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#f7f1e6, #1d1814);
+  --ink: light-dark(#33261b, #f2e8d8);
+  --quiet: light-dark(#75614d, #b9a58d);
+  --dough: light-dark(#e3c48f, #d3ae72);
+  --bubble: light-dark(#f3dfb8, #a9834c);
+  --band: light-dark(#b8432f, #e0705a);
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1.15rem/1.5 Charter, "Iowan Old Style", Palatino, Georgia, serif;
+}
+
+main {
+  width: min(44rem, 100vw - 2.5rem);
+  padding-block: 2rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(2rem, 7vw, 3.6rem);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0.75rem 0 2.5rem;
+  color: var(--quiet);
+}
+
+svg {
+  width: 100%;
+  overflow: visible;
+}
+
+.curve {
+  fill: none;
+  stroke: var(--dough);
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+
+.dough {
+  fill: var(--dough);
+}
+
+.bubbles {
+  fill: var(--bubble);
+}
+
+.glass {
+  fill: none;
+  stroke: var(--quiet);
+  stroke-width: 2;
+}
+
+.lid {
+  fill: var(--quiet);
+}
+
+/* The rubber band every baker puts where the dough started. */
+.band {
+  fill: var(--band);
+}
+
+button {
+  margin-top: 2rem;
+  padding: 0.6rem 1.4rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 99px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: 0.15s;
+}
+
+button:hover,
+.hungry button,
+.unfed button {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+button:active {
+  scale: 0.97;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rising circle,
+  .bake circle {
+    animation: breathe 4s ease-in-out infinite alternate;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .bubbles circle:nth-child(even) {
+    animation-delay: -2s;
+  }
+}
+
+@keyframes breathe {
+  to {
+    transform: translateY(-3px) scale(1.25);
+  }
+}

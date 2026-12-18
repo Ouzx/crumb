@@ -15,7 +15,7 @@ From a meal to its peak: how far the dough has come
 
 ## Somebody feeds it
 
-`src/crumb/app.py#post_feeding`, `src/crumb/store.py#feed`. Only the last meal counts (`src/crumb/store.py#last_feeding`).
+The button on the page: `src/crumb/app.py#post_feeding`, `src/crumb/store.py#feed`. Only the last meal counts (`src/crumb/store.py#last_feeding`).
 
 ## Take the readings since then
 

@@ -9,7 +9,9 @@ Somebody looks at the jar: one question, one answer
 │   ├── Peaked in the last two hours → state#bake
 │   ├── Peaked before that, or fed a day ago → state#hungry
 │   └── Anything else → state#rising
-└── 3. Say it ......... in two lines of text
+└── 3. Say it
+    ├── To a browser → the page, with the jar drawn
+    └── To anything else → two lines of text
 ```
 
 ## Read the jar
@@ -40,6 +42,10 @@ Somebody looks at the jar: one question, one answer
 
 #`return wait(`
 
-## Say it
+## To a browser
+
+`src/crumb/page.py`, styled by `src/crumb/page.css`. The curve runs into the jar at the height the dough has now; the band is where it started. The page asks again every five minutes, as often as the lid does.
+
+## To anything else
 
 `src/crumb/verdict.py#__str__`
