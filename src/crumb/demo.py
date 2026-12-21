@@ -18,6 +18,7 @@ class Kitchen(NamedTuple):
 
 
 WARM = Kitchen(celsius=24, peak_hours=6.5, fed_hours_ago=(48, 24, 6.75))
+COLD = Kitchen(celsius=17, peak_hours=11, fed_hours_ago=(48, 24, 8))
 
 
 def feedings(kitchen: Kitchen, now: datetime) -> list[datetime]:

@@ -4,7 +4,8 @@
 crumb demo: a made-up jar, so there's something to look at
 ├── 1. Start a file of its own ... demo.db, never the real jar's
 ├── 2. Make up two days .......... three meals, a reading every five minutes
-│   └── In a warm kitchen ... it has just peaked
+│   ├── Warm kitchen ... it has just peaked
+│   └── Cold kitchen ... still rising, hours to go
 ├── 3. Get some of it wrong ...... a hand, a lid off, a cold start
 └── 4. Serve it .................. as a real jar would be
 ```
@@ -17,9 +18,13 @@ crumb demo: a made-up jar, so there's something to look at
 
 `src/crumb/demo.py#two_days`, along the curve in `src/crumb/demo.py#risen`. The dice are seeded: the same jar each time.
 
-## In a warm kitchen
+## Warm kitchen
 
 `src/crumb/demo.py#WARM`
+
+## Cold kitchen
+
+`src/crumb/demo.py#COLD`, with `--cold`.
 
 ## Get some of it wrong
 

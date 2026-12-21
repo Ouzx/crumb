@@ -36,7 +36,7 @@ def test_the_lid_posts_a_reading(client: TestClient, db: sqlite3.Connection) -> 
 
 @pytest.mark.parametrize(
     ("kitchen", "says"),
-    [(demo.WARM, "Bake now")],
+    [(demo.WARM, "Bake now"), (demo.COLD, "still rising")],
 )
 def test_the_demo_sees_through_its_mistakes(
     client: TestClient, db: sqlite3.Connection, kitchen: demo.Kitchen, says: str
