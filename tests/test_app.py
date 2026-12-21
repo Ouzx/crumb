@@ -4,9 +4,9 @@ from collections.abc import Iterator
 import pytest
 from fastapi.testclient import TestClient
 
-from crumb import store
+from crumb import demo, store
 from crumb.app import app, clock, jar_db
-from tests.jar import FED, after, rising
+from tests.jar import FED, after
 
 NOW = after(0)
 
@@ -34,7 +34,17 @@ def test_the_lid_posts_a_reading(client: TestClient, db: sqlite3.Connection) -> 
     assert client.post("/readings", json={"celsius": "warm"}).status_code == 422
 
 
-def test_a_browser_gets_the_jar_drawn(client: TestClient, db: sqlite3.Connection) -> None:
-    store.keep(db, rising(0))
-    store.feed(db, FED)
-    assert "<polyline" in client.get("/", headers={"Accept": "text/html"}).text
+@pytest.mark.parametrize(
+    ("kitchen", "says"),
+    [(demo.WARM, "Bake now")],
+)
+def test_the_demo_sees_through_its_mistakes(
+    client: TestClient, db: sqlite3.Connection, kitchen: demo.Kitchen, says: str
+) -> None:
+    store.keep(db, demo.two_days(kitchen, NOW))
+    for meal in demo.feedings(kitchen, NOW):
+        store.feed(db, meal)
+    assert says in client.get("/").text
+    page = client.get("/", headers={"Accept": "text/html"}).text
+    assert says in page
+    assert "<polyline" in page
