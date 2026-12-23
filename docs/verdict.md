@@ -44,7 +44,7 @@ Somebody looks at the jar: one question, one answer
 
 ## To a browser
 
-`src/crumb/page.py`, styled by `src/crumb/page.css`. The curve runs into the jar at the height the dough has now; the band is where it started. The page asks again every five minutes, as often as the lid does.
+`src/crumb/page.py`, styled by `src/crumb/page.css`. The curve runs into the jar at the height the dough has now; the band is where it started. The page asks again every five minutes, as often as the lid does. In a cold kitchen it looks like `docs/cold-kitchen.png`.
 
 ## To anything else
 
