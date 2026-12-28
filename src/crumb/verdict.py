@@ -3,7 +3,7 @@
 from datetime import datetime, timedelta
 from enum import StrEnum
 
-import pandas as pd
+import polars as pl
 from pydantic import BaseModel
 
 from crumb.rise import find_peak
@@ -30,7 +30,7 @@ class Verdict(BaseModel):
         return f"{self.headline}\n{self.detail}\n"
 
 
-def decide(name: str, fed_at: datetime | None, risen: pd.DataFrame, now: datetime) -> Verdict:
+def decide(name: str, fed_at: datetime | None, risen: pl.DataFrame, now: datetime) -> Verdict:
     if fed_at is None:
         return Verdict(
             state=State.UNFED,
@@ -38,7 +38,7 @@ def decide(name: str, fed_at: datetime | None, risen: pd.DataFrame, now: datetim
             detail="Feed it, say so here, and the clock starts.",
         )
 
-    heard = risen["at"].max() if len(risen) else fed_at
+    heard = risen["at"][-1] if len(risen) else fed_at
     if now - heard > QUIET:
         return Verdict(
             state=State.SILENT,
@@ -64,8 +64,8 @@ def decide(name: str, fed_at: datetime | None, risen: pd.DataFrame, now: datetim
     return wait(name, fed_at, risen, now)
 
 
-def wait(name: str, fed_at: datetime, risen: pd.DataFrame, now: datetime) -> Verdict:
-    up = risen["rise"].iloc[-1] if len(risen) else 0
+def wait(name: str, fed_at: datetime, risen: pl.DataFrame, now: datetime) -> Verdict:
+    up = risen["rise"][-1] if len(risen) else 0
     return Verdict(
         state=State.RISING,
         headline=f"{name} is still rising. Wait.",

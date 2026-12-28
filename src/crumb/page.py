@@ -4,7 +4,7 @@ from datetime import datetime
 from html import escape
 from pathlib import Path
 
-import pandas as pd
+import polars as pl
 
 from crumb.readings import JAR_MM
 from crumb.verdict import Verdict
@@ -24,7 +24,7 @@ BUBBLES = [
 ]
 
 
-def render(name: str, verdict: Verdict, risen: pd.DataFrame, now: datetime) -> str:
+def render(name: str, verdict: Verdict, risen: pl.DataFrame, now: datetime) -> str:
     return f"""<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
@@ -42,7 +42,7 @@ def render(name: str, verdict: Verdict, risen: pd.DataFrame, now: datetime) -> s
 """
 
 
-def draw_jar(risen: pd.DataFrame, now: datetime) -> str:
+def draw_jar(risen: pl.DataFrame, now: datetime) -> str:
     """The curve runs into the jar at the height the dough has now, a millimetre a pixel."""
     times, heights = list(risen["at"]), list(risen["height_mm"])
     wide = (now - times[0]).total_seconds() or 1

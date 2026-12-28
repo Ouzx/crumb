@@ -23,7 +23,7 @@ The button on the page: `src/crumb/app.py#post_feeding`, `src/crumb/store.py#fee
 
 ## From a clock that runs ahead
 
-#`query = "SELECT at, celsius` · nothing later than now is read.
+`src/crumb/store.py#scan`, #`query =` · nothing later than now is read.
 
 ## Measure the rise
 
@@ -43,7 +43,7 @@ The button on the page: `src/crumb/app.py#post_feeding`, `src/crumb/store.py#fee
 
 ## Still near the top
 
-#`if risen["rise"].iloc[-1] > top["rise"] - FALLEN:` · less than 3 points below it, which the sensor alone can do.
+#`if risen["rise"][-1] > top["rise"] - FALLEN:` · less than 3 points below it, which the sensor alone can do.
 
 ## Clearly sinking
 
