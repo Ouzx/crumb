@@ -6,6 +6,7 @@ from enum import StrEnum
 import pandas as pd
 from pydantic import BaseModel
 
+from crumb.forecast import Unsure, predict, roughly
 from crumb.rise import find_peak
 
 QUIET = timedelta(minutes=30)
@@ -66,10 +67,24 @@ def decide(name: str, fed_at: datetime | None, risen: pd.DataFrame, now: datetim
 
 def wait(name: str, fed_at: datetime, risen: pd.DataFrame, now: datetime) -> Verdict:
     up = risen["rise"].iloc[-1] if len(risen) else 0
+    so_far = f"Up {max(up, 0):.0f}% in {span(now - fed_at)}"
+    expected = predict(risen)
+    if expected == Unsure.TOO_SOON:
+        return Verdict(
+            state=State.RISING,
+            headline=f"{name} is still rising. Wait.",
+            detail=f"{so_far}. Too soon to say when it peaks.",
+        )
+    if expected == Unsure.STALLED:
+        return Verdict(
+            state=State.RISING,
+            headline=f"{name} is stuck. Find it a warmer spot.",
+            detail=f"{so_far}, and hardly any of it lately.",
+        )
     return Verdict(
         state=State.RISING,
-        headline=f"{name} is still rising. Wait.",
-        detail=f"Up {max(up, 0):.0f}% in {span(now - fed_at)}.",
+        headline=f"{name} peaks in about {span(roughly(expected.at - now))}.",
+        detail=f"{so_far}.",
     )
 
 
