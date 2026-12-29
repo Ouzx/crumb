@@ -18,6 +18,8 @@ def predicted(db: sqlite3.Connection, hours: float, **jar: float) -> Peak | Unsu
     ("hours", "peak", "celsius"),
     [
         pytest.param(4, 6, 24, id="warm"),
+        pytest.param(8, 11, 17, id="cold"),
+        pytest.param(10, 11, 17, id="cold and nearly there"),
     ],
 )
 def test_the_peak_is_called_ahead_of_time(
@@ -26,6 +28,10 @@ def test_the_peak_is_called_ahead_of_time(
     said = predicted(db, hours, peak=peak, celsius=celsius)
     assert isinstance(said, Peak)
     assert abs(said.at - after(peak)) < timedelta(hours=1)
+
+
+def test_a_cold_kitchen_needs_a_longer_look(db: sqlite3.Connection) -> None:
+    assert predicted(db, 5, peak=11, celsius=17) == Unsure.TOO_SOON
 
 
 def test_two_hours_are_too_few(db: sqlite3.Connection) -> None:

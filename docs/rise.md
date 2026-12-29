@@ -9,6 +9,7 @@ From a meal to its peak: how far the dough has come
 ├── 4. Predict the peak ............... from how far it's up, and how fast
 │   ├── Too few readings → too soon to say
 │   ├── Stalled → stuck, find it a warmer spot
+│   ├── Cold kitchen → no guess before seven hours
 │   └── Warm kitchen → a guess after four hours
 └── 5. Know it has peaked ............. only looking back
     ├── Hardly risen → no peak, just noise
@@ -43,6 +44,10 @@ The button on the page: `src/crumb/app.py#post_feeding`, `src/crumb/store.py#fee
 ## Stalled
 
 #`if lately.iloc[-1] < REAL_RISE` · up less than 40%, and less than 2 points of it in the last 90 minutes. Higher up, a flat dough is at its top.
+
+## Cold kitchen
+
+#`if risen["celsius"].mean() < COLD_KITCHEN:` · under 20 °C on average since the meal. Cold dough bends late, and an early guess can be hours off.
 
 ## Warm kitchen
 

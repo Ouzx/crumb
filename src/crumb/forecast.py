@@ -12,6 +12,7 @@ ENOUGH = 30
 """Readings, so two and a half hours of them. Any fewer show no shape."""
 
 LATELY = timedelta(minutes=90)
+COLD_KITCHEN = 20.0
 
 
 class Unsure(StrEnum):
@@ -26,6 +27,10 @@ def predict(risen: pd.DataFrame) -> Peak | Unsure:
     lately = risen[risen["at"] >= risen["at"].iloc[-1] - LATELY]["rise"]
     if lately.iloc[-1] < REAL_RISE and lately.iloc[-1] - lately.iloc[0] < 2:
         return Unsure.STALLED
+
+    if risen["celsius"].mean() < COLD_KITCHEN:
+        # Cold dough takes its time to bend: before seven hours a guess can be hours off.
+        return top_of(risen, trust_after=timedelta(hours=7))
 
     return top_of(risen, trust_after=timedelta(hours=4))
 
