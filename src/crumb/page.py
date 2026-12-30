@@ -7,6 +7,7 @@ from pathlib import Path
 import pandas as pd
 
 from crumb.readings import JAR_MM
+from crumb.rise import Peak
 from crumb.verdict import Verdict
 
 CSS = (Path(__file__).parent / "page.css").read_text()
@@ -35,14 +36,14 @@ def render(name: str, verdict: Verdict, risen: pd.DataFrame, now: datetime) -> s
 <main class="{verdict.state}">
 <h1>{escape(verdict.headline)}</h1>
 <p>{escape(verdict.detail)}</p>
-{draw_jar(risen, now) if len(risen) else ""}
+{draw_jar(risen, now, verdict.expected) if len(risen) else ""}
 <form method="post" action="/feedings"><button>I fed {escape(name)}</button></form>
 </main>
 </html>
 """
 
 
-def draw_jar(risen: pd.DataFrame, now: datetime) -> str:
+def draw_jar(risen: pd.DataFrame, now: datetime, expected: Peak | None) -> str:
     """The curve runs into the jar at the height the dough has now, a millimetre a pixel."""
     times, heights = list(risen["at"]), list(risen["height_mm"])
     wide = (now - times[0]).total_seconds() or 1
@@ -57,7 +58,12 @@ def draw_jar(risen: pd.DataFrame, now: datetime) -> str:
         if y + r < dough
     )
     band = f'x="{JAR_X - 3}" y="{JAR_MM - start - 2:.1f}" width="{JAR_WIDTH + 6}" height="4"'
-    return f"""<svg viewBox="-4 -14 560 202" role="img" aria-label="The dough since it was fed">
+    ahead, wait = "", 0.0
+    if expected:
+        wait = min((expected.at - now).total_seconds() / wide * JAR_X, JAR_X)
+        ahead = draw_ahead(wait, dough, start * (1 + expected.rise / 100))
+    box = f"-4 -14 {JAR_X + JAR_WIDTH + wait + 12:.0f} 202"
+    return f"""<svg viewBox="{box}" role="img" aria-label="The dough since it was fed">
 <polyline class="curve" points="{points}"/>
 <clipPath id="glass"><rect x="{JAR_X}" width="{JAR_WIDTH}" height="{JAR_MM}" rx="10"/></clipPath>
 <g clip-path="url(#glass)">
@@ -66,5 +72,14 @@ def draw_jar(risen: pd.DataFrame, now: datetime) -> str:
 </g>
 <rect class="glass" x="{JAR_X}" y="0" width="{JAR_WIDTH}" height="{JAR_MM:.0f}" rx="10"/>
 <rect class="lid" x="{JAR_X - 4}" y="-12" width="{JAR_WIDTH + 8}" height="12" rx="3"/>
+{ahead}
 <rect class="band" {band} rx="2"/>
 </svg>"""
+
+
+def draw_ahead(wait: float, dough: float, top: float) -> str:
+    """Dashes from the jar to the peak that's expected, level when they get there."""
+    x, up = JAR_X + JAR_WIDTH, dough - top
+    path = f"M{x},{JAR_MM - dough:.1f} q{wait / 2:.1f},{up:.1f} {wait:.1f},{up:.1f}"
+    return f"""<path class="ahead" d="{path}"/>
+<circle class="peak" cx="{x + wait:.1f}" cy="{JAR_MM - top:.1f}" r="6"/>"""

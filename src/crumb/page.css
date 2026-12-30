@@ -47,6 +47,19 @@ svg {
   stroke-linejoin: round;
 }
 
+/* Not there yet, so only dashes. */
+.ahead {
+  fill: none;
+  stroke: var(--dough);
+  stroke-width: 4;
+  stroke-dasharray: 2 9;
+  stroke-linecap: round;
+}
+
+.peak {
+  fill: var(--dough);
+}
+
 .dough {
   fill: var(--dough);
 }
