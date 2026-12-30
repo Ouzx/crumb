@@ -3,7 +3,7 @@
 from datetime import datetime, timedelta
 from typing import NamedTuple
 
-import pandas as pd
+import polars as pl
 
 from crumb.readings import JAR_MM
 
@@ -17,23 +17,26 @@ class Peak(NamedTuple):
     rise: float
 
 
-def rise_since(frame: pd.DataFrame, fed_at: datetime) -> pd.DataFrame:
+def rise_since(frame: pl.DataFrame, fed_at: datetime) -> pl.DataFrame:
     """Adds the dough's height, and its rise in percent of where it started."""
     # Five readings averaged, as the sensor is a millimetre off either way.
-    height = (JAR_MM - frame["gap_mm"]).rolling(5, center=True, min_periods=1).mean()
+    height = (JAR_MM - pl.col("gap_mm")).rolling_mean(5, center=True, min_samples=1)
     # The start is the lowest of its first half hour of readings: some press "fed" before they pour.
-    settled = max(fed_at, frame["at"].min()) + SETTLING
-    start = height[frame["at"] <= settled].min()
-    return frame.assign(height_mm=height, rise=(height / start - 1) * 100)
+    settled = pl.col("at").min().clip(lower_bound=fed_at) + SETTLING
+    start = pl.col("height_mm").filter(pl.col("at") <= settled).min()
+    return frame.with_columns(height_mm=height).with_columns(
+        rise=(pl.col("height_mm") / start - 1) * 100
+    )
 
 
-def find_peak(risen: pd.DataFrame) -> Peak | None:
+def find_peak(risen: pl.DataFrame) -> Peak | None:
     """The top, once the dough has clearly come down from it."""
-    if risen.empty:
+    highest = risen["rise"].arg_max()
+    if highest is None:
         return None
-    top = risen.loc[risen["rise"].idxmax()]
+    top = risen.row(highest, named=True)
     if top["rise"] < REAL_RISE:
         return None
-    if risen["rise"].iloc[-1] > top["rise"] - FALLEN:
+    if risen["rise"][-1] > top["rise"] - FALLEN:
         return None
-    return Peak(top["at"].to_pydatetime(), float(top["rise"]))
+    return Peak(top["at"], top["rise"])

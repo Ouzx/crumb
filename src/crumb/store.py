@@ -4,7 +4,7 @@ import sqlite3
 from collections.abc import Iterable
 from datetime import UTC, datetime
 
-import pandas as pd
+import polars as pl
 
 from crumb.readings import Reading
 
@@ -40,9 +40,10 @@ def last_feeding(db: sqlite3.Connection, now: datetime) -> datetime | None:
     return None if at is None else datetime.fromtimestamp(at, UTC)
 
 
-def load(db: sqlite3.Connection, since: datetime, until: datetime) -> pd.DataFrame:
+def load(db: sqlite3.Connection, since: datetime, until: datetime) -> pl.DataFrame:
     """The readings between two times, oldest first. One from a clock that runs ahead waits."""
     query = "SELECT at, celsius, gap_mm FROM readings WHERE at BETWEEN ? AND ? ORDER BY at"
     rows = db.execute(query, (int(since.timestamp()), int(until.timestamp()))).fetchall()
-    frame = pd.DataFrame(rows, columns=["at", "celsius", "gap_mm"])
-    return frame.assign(at=pd.to_datetime(frame["at"], unit="s", utc=True))
+    schema = {"at": pl.Int64, "celsius": pl.Float64, "gap_mm": pl.Float64}
+    at = pl.from_epoch("at").dt.replace_time_zone("UTC")
+    return pl.DataFrame(rows, schema, orient="row").with_columns(at)

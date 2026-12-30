@@ -7,7 +7,7 @@ from contextlib import closing
 from datetime import UTC, datetime
 from typing import Annotated
 
-import pandas as pd
+import polars as pl
 from fastapi import Depends, FastAPI, Header
 from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse, Response
 
@@ -51,7 +51,7 @@ def look(db: Db, now: Now, accept: Annotated[str, Header()] = "") -> Response:
     """A page for a browser, two lines of text for anything else."""
     name = os.environ.get("CRUMB_NAME", "Doris")
     fed_at = store.last_feeding(db, now)
-    risen = pd.DataFrame()
+    risen = pl.DataFrame()
     if fed_at:
         risen = rise_since(clean(store.load(db, fed_at, now)), fed_at)
     verdict = decide(name, fed_at, risen, now)
