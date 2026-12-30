@@ -12,7 +12,7 @@ It rose 109% and has just begun to sink.
 
 In a browser the same address draws the jar, with a rubber band where the dough started.
 
-![A jar in a cold kitchen, its dough still climbing](docs/cold-kitchen.png)
+![A jar in a cold kitchen, with dashes to the peak three hours away](docs/cold-kitchen.png)
 
 ## Run it
 

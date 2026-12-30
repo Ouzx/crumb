@@ -7,7 +7,7 @@ import pandas as pd
 from pydantic import BaseModel
 
 from crumb.forecast import Unsure, predict, roughly
-from crumb.rise import find_peak
+from crumb.rise import Peak, find_peak
 
 QUIET = timedelta(minutes=30)
 BAKE_WINDOW = timedelta(hours=2)
@@ -26,6 +26,7 @@ class Verdict(BaseModel):
     state: State
     headline: str
     detail: str
+    expected: Peak | None = None
 
     def __str__(self) -> str:
         return f"{self.headline}\n{self.detail}\n"
@@ -85,6 +86,7 @@ def wait(name: str, fed_at: datetime, risen: pd.DataFrame, now: datetime) -> Ver
         state=State.RISING,
         headline=f"{name} peaks in about {span(roughly(expected.at - now))}.",
         detail=f"{so_far}.",
+        expected=expected,
     )
 
 
