@@ -40,26 +40,10 @@ def last_feeding(db: sqlite3.Connection, now: datetime) -> datetime | None:
     return None if at is None else datetime.fromtimestamp(at, UTC)
 
 
-_kept: dict[tuple[str, int, int | None], pl.DataFrame] = {}
-"""The last frame read, by its file, its start and its newest reading."""
-
-
 def load(db: sqlite3.Connection, since: datetime, until: datetime) -> pl.DataFrame:
     """The readings between two times, oldest first. One from a clock that runs ahead waits."""
-    start, end = int(since.timestamp()), int(until.timestamp())
-    path = db.execute("PRAGMA database_list").fetchone()[2]
-    (newest,) = db.execute("SELECT max(at) FROM readings WHERE at <= ?", (end,)).fetchone()
-    key = (path, start, newest)
-    # Every open page asks again, mostly for the same rows. A database in memory has no path.
-    if not path or key not in _kept:
-        _kept.clear()
-        _kept[key] = scan(db, start, end)
-    return _kept[key]
-
-
-def scan(db: sqlite3.Connection, start: int, end: int) -> pl.DataFrame:
     query = "SELECT at, celsius, gap_mm FROM readings WHERE at BETWEEN ? AND ? ORDER BY at"
-    rows = db.execute(query, (start, end)).fetchall()
+    rows = db.execute(query, (int(since.timestamp()), int(until.timestamp()))).fetchall()
     schema = {"at": pl.Int64, "celsius": pl.Float64, "gap_mm": pl.Float64}
     at = pl.from_epoch("at").dt.replace_time_zone("UTC")
     return pl.DataFrame(rows, schema, orient="row").with_columns(at)

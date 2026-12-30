@@ -23,7 +23,7 @@ The button on the page: `src/crumb/app.py#post_feeding`, `src/crumb/store.py#fee
 
 ## From a clock that runs ahead
 
-`src/crumb/store.py#scan`, #`query =` · nothing later than now is read.
+#`query = "SELECT at, celsius` · nothing later than now is read.
 
 ## Measure the rise
 

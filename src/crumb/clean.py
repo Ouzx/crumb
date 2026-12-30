@@ -17,5 +17,5 @@ def clean(frame: pl.DataFrame) -> pl.DataFrame:
     frame = frame.filter(in_jar & in_kitchen)
 
     # A hand is in and out again in a reading or two: the 20 minutes on each side outvote it.
-    around = pl.col("gap_mm").median().rolling("at", period="40m", offset="-20m")
+    around = pl.col("gap_mm").median().rolling("at", period="40m", offset="-20m", closed="both")
     return frame.filter((pl.col("gap_mm") - around).abs() <= JUMP_MM)
